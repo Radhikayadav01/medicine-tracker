@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Medicine Tracker</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    .box {
+      background: white;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .add-btn {
+      background: #28a745;
+    }
+
+    .taken-btn {
+      background: #007bff;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: white;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>💊 Medicine Tracker</h1>
+
+<div class="box">
+  <h2>Add Member</h2>
+  <input id="name" placeholder="Name">
+  <input id="relation" placeholder="Relation">
+  <input id="age" placeholder="Age">
+  <button class="add-btn" onclick="addMember()">Add</button>
+</div>
+
+<div class="box">
+  <h2>Add Medicine</h2>
+  <input id="medName" placeholder="Medicine Name">
+  <input id="dosage" placeholder="Dosage">
+  <input id="frequency" placeholder="Frequency">
+  <input id="memberId" placeholder="Member ID">
+  <input id="expiry" type="date">
+  <button class="add-btn" onclick="addMedicine()">Add</button>
+</div>
+
+<div class="box">
+  <h2>Medicines</h2>
+  <ul id="list"></ul>
+</div>
+
+<script>
+
+async function addMember() {
+  await fetch("/add-member", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      name: name.value,
+      relation: relation.value,
+      age: age.value
+    })
+  });
+  alert("Member Added");
+}
+
+async function addMedicine() {
+  await fetch("/add-medicine", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      name: medName.value,
+      dosage: dosage.value,
+      frequency: frequency.value,
+      memberId: memberId.value,
+      expiryDate: expiry.value
+    })
+  });
+  load();
+}
+
+async function markTaken(id) {
+  await fetch("/mark-taken", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ medicineId: id })
+  });
+  alert("Taken");
+}
+
+async function deleteMed(id) {
+  await fetch(`/delete-medicine/${id}`, {
+    method: "DELETE"
+  });
+  load();
+}
+
+async function load() {
+  const res = await fetch("/medicines");
+  const data = await res.json();
+
+  list.innerHTML = "";
+  data.forEach(m => {
+    list.innerHTML += `
+      <li>
+        ${m.name} - ${m.dosage}
+        <div>
+          <button class="taken-btn" onclick="markTaken('${m._id}')">Taken</button>
+          <button class="delete-btn" onclick="deleteMed('${m._id}')">Delete</button>
+        </div>
+      </li>
+    `;
+  });
+}
+
+load();
+
+</script>
+
+</body>
+</html>
